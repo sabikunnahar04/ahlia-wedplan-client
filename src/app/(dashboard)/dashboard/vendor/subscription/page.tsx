@@ -1,9 +1,20 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+
+type UserResponse = {
+  success: boolean;
+  data: {
+    name: string;
+    email: string;
+    role: string;
+    subscriptionPlan?: string;
+    subscriptionExpiresAt?: string;
+  };
+};
 
 type CheckoutResponse = {
   success: boolean;
@@ -15,6 +26,35 @@ type CheckoutResponse = {
 
 const VendorSubscriptionPage = () => {
   const [loading, setLoading] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [subscriptionPlan, setSubscriptionPlan] = useState("free");
+  const [subscriptionExpiresAt, setSubscriptionExpiresAt] =
+    useState<string | null>(null);
+
+  useEffect(() => {
+    const getProfile = async () => {
+      try {
+        const result = await api.get<UserResponse>("/api/users/me");
+
+        if (result.success) {
+          setSubscriptionPlan(
+            result.data.subscriptionPlan || "free"
+          );
+
+          setSubscriptionExpiresAt(
+            result.data.subscriptionExpiresAt || null
+          );
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("Unable to load subscription information.");
+      } finally {
+        setProfileLoading(false);
+      }
+    };
+
+    getProfile();
+  }, []);
 
   const handleUpgrade = async () => {
     try {
@@ -35,6 +75,21 @@ const VendorSubscriptionPage = () => {
     }
   };
 
+  if (profileLoading) {
+    return (
+      <div className="p-6">
+        <h1 className="text-2xl font-bold text-[#245C45]">
+          Subscription
+        </h1>
+        <p className="mt-4 text-gray-600">
+          Loading subscription information...
+        </p>
+      </div>
+    );
+  }
+
+  const isPremium = subscriptionPlan === "premium";
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold text-[#245C45]">
@@ -44,6 +99,23 @@ const VendorSubscriptionPage = () => {
       <p className="mt-2 text-gray-600">
         Manage your subscription plan.
       </p>
+
+      <div className="mt-6 rounded-xl border border-[#245C45] bg-[#f4f3ed] p-5">
+        <p className="text-sm text-gray-600">
+          Current Plan
+        </p>
+
+        <h2 className="mt-1 text-2xl font-bold capitalize text-[#245C45]">
+          {subscriptionPlan}
+        </h2>
+
+        {isPremium && subscriptionExpiresAt && (
+          <p className="mt-2 text-sm text-gray-600">
+            Premium expires on:{" "}
+            {new Date(subscriptionExpiresAt).toLocaleDateString()}
+          </p>
+        )}
+      </div>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         {/* Free Plan */}
@@ -69,11 +141,11 @@ const VendorSubscriptionPage = () => {
             disabled
             className="mt-8 w-full rounded-lg bg-gray-200 py-3 font-medium text-gray-600"
           >
-            Free Plan
+            {isPremium ? "Free Plan" : "Current Plan"}
           </button>
         </div>
 
-        
+        {/* Premium Plan */}
         <div className="rounded-xl border-2 border-[#245C45] p-6">
           <h2 className="text-xl font-bold text-[#245C45]">
             Premium Plan
@@ -96,10 +168,14 @@ const VendorSubscriptionPage = () => {
 
           <button
             onClick={handleUpgrade}
-            disabled={loading}
+            disabled={loading || isPremium}
             className="mt-8 w-full rounded-lg bg-[#245C45] py-3 font-medium text-white hover:bg-[#173F31] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Please wait..." : "Upgrade to Premium"}
+            {isPremium
+              ? "Current Premium Plan"
+              : loading
+                ? "Please wait..."
+                : "Upgrade to Premium"}
           </button>
         </div>
       </div>
