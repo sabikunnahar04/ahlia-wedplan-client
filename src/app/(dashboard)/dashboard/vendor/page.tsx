@@ -14,6 +14,10 @@ type Booking = {
   status: string;
 };
 
+type User = {
+  subscriptionPlan?: string;
+};
+
 type ApiResponse<T> = {
   success: boolean;
   data: T;
@@ -24,13 +28,15 @@ const VendorDashboard = () => {
   const [activeServices, setActiveServices] = useState(0);
   const [pendingBookings, setPendingBookings] = useState(0);
   const [acceptedBookings, setAcceptedBookings] = useState(0);
+  const [subscriptionPlan, setSubscriptionPlan] = useState("Loading...");
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [serviceResult, bookingResult] = await Promise.all([
+        const [serviceResult, bookingResult, userResult] = await Promise.all([
           api.get<ApiResponse<Service[]>>("/api/services/my-services"),
           api.get<ApiResponse<Booking[]>>("/api/bookings/vendor-bookings"),
+          api.get<ApiResponse<User>>("/api/users/me"),
         ]);
 
         const services = serviceResult.data || [];
@@ -49,8 +55,13 @@ const VendorDashboard = () => {
         setAcceptedBookings(
           bookings.filter((booking) => booking.status === "accepted").length
         );
+
+        setSubscriptionPlan(
+          userResult.data.subscriptionPlan || "free"
+        );
       } catch (error) {
         console.log("Dashboard data loading failed", error);
+        setSubscriptionPlan("Unable to load");
       }
     };
 
@@ -76,7 +87,7 @@ const VendorDashboard = () => {
     },
     {
       title: "Current Subscription Plan",
-      value: "Free",
+      value: subscriptionPlan,
     },
   ];
 
@@ -100,7 +111,7 @@ const VendorDashboard = () => {
               {item.title}
             </h2>
 
-            <p className="mt-3 text-3xl font-bold text-[#245C45]">
+            <p className="mt-3 text-3xl font-bold capitalize text-[#245C45]">
               {item.value}
             </p>
           </div>
