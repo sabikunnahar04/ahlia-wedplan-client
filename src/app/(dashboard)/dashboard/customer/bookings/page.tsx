@@ -1,6 +1,7 @@
+
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { api } from "@/lib/api";
 
@@ -57,6 +58,10 @@ const CustomerBookingsPage = () => {
     }
   };
 
+  const bookingDetails = bookings.find(
+    (booking) => booking._id === selectedBooking
+  );
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold text-[#245C45]">
@@ -92,116 +97,130 @@ const CustomerBookingsPage = () => {
 
             <tbody>
               {bookings.map((booking) => (
-                <Fragment key={booking._id}>
-                  <tr className="border-t">
-                    <td className="p-3">
-                      <div className="flex items-center gap-3">
-                        {booking.serviceImage ? (
-                          <Image
-                            src={booking.serviceImage}
-                            alt={booking.serviceName}
-                            width={60}
-                            height={60}
-                            className="h-14 w-14 rounded-md object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-14 w-14 items-center justify-center rounded-md bg-gray-200 text-xs">
-                            No Image
-                          </div>
-                        )}
+                <tr key={booking._id} className="border-t">
+                  <td className="p-3">
+                    <div className="flex items-center gap-3">
+                      {booking.serviceImage ? (
+                        <Image
+                          src={booking.serviceImage}
+                          alt={booking.serviceName}
+                          width={60}
+                          height={60}
+                          className="h-14 w-14 rounded-md object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-14 w-14 items-center justify-center rounded-md bg-gray-200 text-xs">
+                          No Image
+                        </div>
+                      )}
 
-                        <span className="font-medium">
-                          {booking.serviceName}
-                        </span>
-                      </div>
-                    </td>
+                      <span className="font-medium">
+                        {booking.serviceName}
+                      </span>
+                    </div>
+                  </td>
 
-                    <td className="p-3">
-                      {booking.vendorName}
-                    </td>
+                  <td className="p-3">{booking.vendorName}</td>
 
-                    <td className="p-3">
-                      {booking.eventDate}
-                    </td>
+                  <td className="p-3">{booking.eventDate}</td>
 
-                    <td className="p-3">
-                      {booking.eventLocation}
-                    </td>
+                  <td className="p-3">{booking.eventLocation}</td>
 
-                    <td className="p-3">
-                      {new Date(booking.createdAt).toLocaleDateString()}
-                    </td>
+                  <td className="p-3">
+                    {new Date(booking.createdAt).toLocaleDateString()}
+                  </td>
 
-                    <td className="p-3 capitalize">
-                      {booking.status}
-                    </td>
+                  <td className="p-3 capitalize">{booking.status}</td>
 
-                    <td className="p-3">
-                      <div className="flex flex-col gap-2">
+                  <td className="p-3">
+                    <div className="flex flex-col gap-2">
+                      <button
+                        onClick={() => setSelectedBooking(booking._id)}
+                        className="rounded-md bg-[#245C45] px-3 py-1 text-white"
+                      >
+                        View Details
+                      </button>
+
+                      {booking.status === "pending" && (
                         <button
-                          onClick={() =>
-                            setSelectedBooking(
-                              selectedBooking === booking._id
-                                ? null
-                                : booking._id
-                            )
-                          }
-                          className="rounded-md bg-[#245C45] px-3 py-1 text-white"
+                          onClick={() => cancelBooking(booking._id)}
+                          className="rounded-md bg-red-500 px-3 py-1 text-white"
                         >
-                          {selectedBooking === booking._id
-                            ? "Hide Details"
-                            : "View Details"}
+                          Cancel
                         </button>
-
-                        {booking.status === "pending" && (
-                          <button
-                            onClick={() => cancelBooking(booking._id)}
-                            className="rounded-md bg-red-500 px-3 py-1 text-white"
-                          >
-                            Cancel
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-
-                  {selectedBooking === booking._id && (
-                    <tr className="border-t bg-gray-50">
-                      <td colSpan={7} className="p-4">
-                        <h3 className="font-semibold text-[#245C45]">
-                          Booking Details
-                        </h3>
-
-                        <p className="mt-2">
-                          Vendor Name: {booking.vendorName}
-                        </p>
-
-                        <p>
-                          Vendor Email: {booking.vendorEmail}
-                        </p>
-
-                        <p>
-                          Event Date: {booking.eventDate}
-                        </p>
-
-                        <p>
-                          Event Location: {booking.eventLocation}
-                        </p>
-
-                        <p>
-                          Message: {booking.message || "No message"}
-                        </p>
-
-                        <p className="capitalize">
-                          Booking Status: {booking.status}
-                        </p>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
+                      )}
+                    </div>
+                  </td>
+                </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {bookingDetails && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-[#245C45]">
+                Booking Details
+              </h2>
+
+              <button
+                onClick={() => setSelectedBooking(null)}
+                className="text-2xl text-gray-500 hover:text-red-500"
+              >
+                &times;
+              </button>
+            </div>
+
+            {bookingDetails.serviceImage && (
+              <Image
+                src={bookingDetails.serviceImage}
+                alt={bookingDetails.serviceName}
+                width={500}
+                height={250}
+                className="mb-4 h-44 w-full rounded-lg object-cover"
+              />
+            )}
+
+            <div className="space-y-3 text-gray-700">
+              <p>
+                <strong>Service:</strong> {bookingDetails.serviceName}
+              </p>
+
+              <p>
+                <strong>Vendor Name:</strong> {bookingDetails.vendorName}
+              </p>
+
+              <p>
+                <strong>Vendor Email:</strong> {bookingDetails.vendorEmail}
+              </p>
+
+              <p>
+                <strong>Event Date:</strong> {bookingDetails.eventDate}
+              </p>
+
+              <p>
+                <strong>Event Location:</strong> {bookingDetails.eventLocation}
+              </p>
+
+              <p>
+                <strong>Message:</strong> {bookingDetails.message || "No message"}
+              </p>
+
+              <p className="capitalize">
+                <strong>Booking Status:</strong> {bookingDetails.status}
+              </p>
+            </div>
+
+            <button
+              onClick={() => setSelectedBooking(null)}
+              className="mt-6 w-full rounded-md bg-[#245C45] py-2 text-white hover:bg-[#173F31]"
+            >
+              Close
+            </button>
+          </div>
         </div>
       )}
     </div>

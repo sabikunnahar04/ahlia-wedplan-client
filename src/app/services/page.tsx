@@ -28,6 +28,7 @@ export default function BrowseServicesPage() {
         searchParams.get("category") || "all"
     );
     const [location, setLocation] = useState("all");
+    const [sort, setSort] = useState("default");
 
     useEffect(() => {
         const fetchServices = async () => {
@@ -59,12 +60,27 @@ export default function BrowseServicesPage() {
         ...new Set(services.map((service) => service.location))
     ];
 
-    const filteredServices = services.filter(
-        (service) =>
-            service.name.toLowerCase().includes(search.toLowerCase()) &&
-            (category === "all" || service.category === category) &&
-            (location === "all" || service.location === location)
-    );
+    const filteredServices = services
+        .filter(
+            (service) =>
+                service.name.toLowerCase().includes(search.toLowerCase()) &&
+                (category === "all" || service.category === category) &&
+                (location === "all" || service.location === location)
+        )
+        .sort((a, b) => {
+            const priceA = Number(a.price.replace(/[^0-9.]/g, ""));
+            const priceB = Number(b.price.replace(/[^0-9.]/g, ""));
+
+            if (sort === "low") {
+                return priceA - priceB;
+            }
+
+            if (sort === "high") {
+                return priceB - priceA;
+            }
+
+            return 0;
+        });
 
     return (
         <div className="max-w-7xl mx-auto px-4 py-10">
@@ -76,7 +92,7 @@ export default function BrowseServicesPage() {
                 Find the perfect services for your wedding.
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
                 <input
                     type="text"
                     placeholder="Search by service name..."
@@ -111,6 +127,16 @@ export default function BrowseServicesPage() {
                             {item}
                         </option>
                     ))}
+                </select>
+
+                <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                    className="border rounded-md p-3"
+                >
+                    <option value="default">Sort by Price</option>
+                    <option value="low">Price: Low to High</option>
+                    <option value="high">Price: High to Low</option>
                 </select>
             </div>
 
