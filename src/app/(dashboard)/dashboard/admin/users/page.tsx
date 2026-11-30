@@ -32,6 +32,7 @@ const ManageUsersPage = () => {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   useEffect(() => {
     const loadUsers = async () => {
@@ -58,6 +59,12 @@ const ManageUsersPage = () => {
         previousUsers.map((user) =>
           user._id === id ? { ...user, isBlocked } : user
         )
+      );
+
+      setSelectedUser((previousUser) =>
+        previousUser?._id === id
+          ? { ...previousUser, isBlocked }
+          : previousUser
       );
     } catch {
       setError("Failed to update user status");
@@ -123,6 +130,7 @@ const ManageUsersPage = () => {
                 <TableHead>Email</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Details</TableHead>
                 <TableHead>Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -143,6 +151,16 @@ const ManageUsersPage = () => {
                   <TableCell>
                     <Button
                       size="sm"
+                      variant="outline"
+                      onClick={() => setSelectedUser(user)}
+                    >
+                      View Details
+                    </Button>
+                  </TableCell>
+
+                  <TableCell>
+                    <Button
+                      size="sm"
                       variant={user.isBlocked ? "default" : "destructive"}
                       onClick={() =>
                         updateUserStatus(user._id, !user.isBlocked)
@@ -157,6 +175,41 @@ const ManageUsersPage = () => {
           </Table>
         )}
       </div>
+
+      {selectedUser && (
+        <div className="mt-6 rounded-lg border bg-white p-5 shadow-sm">
+          <h2 className="text-lg font-bold text-[#245C45]">
+            User Details
+          </h2>
+
+          <div className="mt-4 space-y-2 text-gray-700">
+            <p>
+              <strong>Name:</strong> {selectedUser.name}
+            </p>
+
+            <p>
+              <strong>Email:</strong> {selectedUser.email}
+            </p>
+
+            <p>
+              <strong>Role:</strong> {selectedUser.role}
+            </p>
+
+            <p>
+              <strong>Account Status:</strong>{" "}
+              {selectedUser.isBlocked ? "Blocked" : "Active"}
+            </p>
+          </div>
+
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={() => setSelectedUser(null)}
+          >
+            Close
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
