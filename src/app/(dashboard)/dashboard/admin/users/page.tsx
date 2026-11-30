@@ -177,37 +177,49 @@ const ManageUsersPage = () => {
       </div>
 
       {selectedUser && (
-        <div className="mt-6 rounded-lg border bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-bold text-[#245C45]">
-            User Details
-          </h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+            <h2 className="text-xl font-bold text-[#245C45]">
+              User Details
+            </h2>
 
-          <div className="mt-4 space-y-2 text-gray-700">
-            <p>
-              <strong>Name:</strong> {selectedUser.name}
-            </p>
+            <div className="mt-5 space-y-4">
+              <div>
+                <p className="text-sm text-gray-500">Name</p>
+                <p className="font-medium">{selectedUser.name}</p>
+              </div>
 
-            <p>
-              <strong>Email:</strong> {selectedUser.email}
-            </p>
+              <div>
+                <p className="text-sm text-gray-500">Email</p>
+                <p className="font-medium break-all">
+                  {selectedUser.email}
+                </p>
+              </div>
 
-            <p>
-              <strong>Role:</strong> {selectedUser.role}
-            </p>
+              <div>
+                <p className="text-sm text-gray-500">Role</p>
+                <p className="font-medium capitalize">
+                  {selectedUser.role}
+                </p>
+              </div>
 
-            <p>
-              <strong>Account Status:</strong>{" "}
-              {selectedUser.isBlocked ? "Blocked" : "Active"}
-            </p>
+              <div>
+                <p className="text-sm text-gray-500">Account Status</p>
+                <Badge variant="secondary">
+                  {selectedUser.isBlocked ? "Blocked" : "Active"}
+                </Badge>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <Button
+                onClick={() => setSelectedUser(null)}
+                className="bg-[#245C45] hover:bg-[#173F31]"
+              >
+                Close
+              </Button>
+            </div>
           </div>
-
-          <Button
-            className="mt-4"
-            variant="outline"
-            onClick={() => setSelectedUser(null)}
-          >
-            Close
-          </Button>
         </div>
       )}
     </div>

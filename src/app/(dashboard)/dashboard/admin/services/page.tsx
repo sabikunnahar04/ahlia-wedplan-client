@@ -52,8 +52,13 @@ const ManageServicesPage = () => {
     loadServices();
   }, []);
 
-  const updateStatus = async (id: string, status: string) => {
+  const updateStatus = async (
+    id: string,
+    status: "approved" | "rejected"
+  ) => {
     try {
+      setError("");
+
       await api.put(`/api/services/admin/${id}/status`, { status });
 
       setServices((previousServices) =>
@@ -70,13 +75,17 @@ const ManageServicesPage = () => {
 
   const deleteService = async (id: string) => {
     try {
+      setError("");
+
       await api.delete(`/api/services/admin/${id}`);
 
       setServices((previousServices) =>
         previousServices.filter((service) => service._id !== id)
       );
-    } catch {
-      setError("Failed to delete service");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete service"
+      );
     }
   };
 
@@ -133,30 +142,29 @@ const ManageServicesPage = () => {
                   </TableCell>
 
                   <TableCell>
-                    <div className="flex gap-2">
-                      {service.status !== "approved" &&
-                        service.status !== "rejected" && (
-                          <>
-                            <Button
-                              size="sm"
-                              onClick={() =>
-                                updateStatus(service._id, "approved")
-                              }
-                            >
-                              Approve
-                            </Button>
+                    <div className="flex flex-wrap gap-2">
+                      {service.status !== "approved" && (
+                        <Button
+                          size="sm"
+                          onClick={() =>
+                            updateStatus(service._id, "approved")
+                          }
+                        >
+                          Approve
+                        </Button>
+                      )}
 
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() =>
-                                updateStatus(service._id, "rejected")
-                              }
-                            >
-                              Reject
-                            </Button>
-                          </>
-                        )}
+                      {service.status !== "rejected" && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() =>
+                            updateStatus(service._id, "rejected")
+                          }
+                        >
+                          Reject
+                        </Button>
+                      )}
 
                       <Button
                         size="sm"
