@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { action } from "@/lib/action";
 
 import { Button } from "@/components/ui/button";
@@ -28,23 +29,19 @@ export default function AddServicePage() {
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<File[]>([]);
-
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
 
     if (images.length < 2) {
-      setError("Please select at least 2 service images.");
+      toast.error("Please select at least 2 service images.");
       return;
     }
 
     setLoading(true);
 
     try {
-      // Upload all images to ImgBB
       const imageUrls = await Promise.all(
         images.map(async (image) => {
           const formData = new FormData();
@@ -68,7 +65,6 @@ export default function AddServicePage() {
         })
       );
 
-      // Save service information
       await action.post("/api/services", {
         name,
         category,
@@ -79,12 +75,12 @@ export default function AddServicePage() {
         image: imageUrls[0],
       });
 
+      toast.success("Service added successfully!");
+
       router.push("/dashboard/vendor/services");
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to add service"
+      toast.error(
+        err instanceof Error ? err.message : "Failed to add service"
       );
     } finally {
       setLoading(false);
@@ -179,10 +175,6 @@ export default function AddServicePage() {
             {images.length > 0 && ` ${images.length} selected.`}
           </p>
         </div>
-
-        {error && (
-          <p className="text-sm text-red-600">{error}</p>
-        )}
 
         <Button
           type="submit"

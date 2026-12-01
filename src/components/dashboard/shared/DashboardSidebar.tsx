@@ -40,7 +40,7 @@ const DashboardSidebar = ({ role }: DashboardSidebarProps) => {
   const vendorLinks = [
     { title: "Overview", href: "/dashboard/vendor", icon: LayoutDashboard },
     { title: "My Services", href: "/dashboard/vendor/services", icon: BriefcaseBusiness },
-    { title: "Add Service", href: "/dashboard/vendor/service/add", icon: PlusCircle },
+    { title: "Add Service", href: "/dashboard/vendor/services/add", icon: PlusCircle },
     { title: "Booking Requests", href: "/dashboard/vendor/requests", icon: ClipboardList },
     { title: "Subscription", href: "/dashboard/vendor/subscription", icon: Crown },
     { title: "Profile Settings", href: "/dashboard/vendor/profile", icon: UserRound },
