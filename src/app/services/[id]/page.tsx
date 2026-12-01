@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 import { api } from "@/lib/api";
@@ -13,6 +14,9 @@ type Service = {
   location: string;
   price: string | number;
   description: string;
+  images?: string[];
+  image?: string;
+  imageUrl?: string;
   vendor?: {
     name: string;
     email: string;
@@ -60,11 +64,13 @@ const ServiceDetailsPage = () => {
 
         setService(foundService ?? null);
 
-        const bookingResult = await api.get<{ data: Booking[] }>(
-          "/api/bookings/my-bookings"
-        );
+        if (session.user.role === "customer") {
+          const bookingResult = await api.get<{ data: Booking[] }>(
+            "/api/bookings/my-bookings"
+          );
 
-        setBookings(bookingResult.data || []);
+          setBookings(bookingResult.data || []);
+        }
       } catch (err) {
         console.error("Data fetch failed:", err);
         setError(
@@ -146,9 +152,39 @@ const ServiceDetailsPage = () => {
     return <p className="p-6">Service not found.</p>;
   }
 
+  const isCustomer = session.user.role === "customer";
+
+  const serviceImages =
+    service.images && service.images.length > 0
+      ? service.images
+      : service.image
+        ? [service.image]
+        : service.imageUrl
+          ? [service.imageUrl]
+          : [];
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
+
+      {/* Service Images */}
+      {serviceImages.length > 0 && (
+        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {serviceImages.map((image, index) => (
+            <Image
+              key={index}
+              src={image}
+              alt={`${service.name} image ${index + 1}`}
+              width={600}
+              height={400}
+              unoptimized
+              className="h-64 w-full rounded-xl object-cover"
+            />
+          ))}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+
         <div className="rounded-xl border bg-white p-6 shadow-sm">
           <h1 className="text-2xl font-bold text-[#245C45]">
             {service.name}
@@ -173,29 +209,31 @@ const ServiceDetailsPage = () => {
             </div>
           </div>
 
-          {alreadyRequested ? (
-            <p className="mt-8 font-medium text-green-700">
-              Already Requested
-            </p>
-          ) : (
-            <button
-              onClick={() => {
-                setShowForm(!showForm);
-                setError("");
+          {isCustomer && (
+            alreadyRequested ? (
+              <p className="mt-8 font-medium text-green-700">
+                Already Requested
+              </p>
+            ) : (
+              <button
+                onClick={() => {
+                  setShowForm(!showForm);
+                  setError("");
 
-                if (!showForm) {
-                  setEventLocation(service.location);
-                }
-              }}
-              className="mt-8 rounded-md bg-[#245C45] px-6 py-3 font-medium text-white hover:bg-[#173f31]"
-            >
-              {showForm ? "Cancel Booking" : "Book Now"}
-            </button>
+                  if (!showForm) {
+                    setEventLocation(service.location);
+                  }
+                }}
+                className="mt-8 rounded-md bg-[#245C45] px-6 py-3 font-medium text-white hover:bg-[#173f31]"
+              >
+                {showForm ? "Cancel Booking" : "Book Now"}
+              </button>
+            )
           )}
         </div>
 
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          {showForm && !alreadyRequested ? (
+          {isCustomer && showForm && !alreadyRequested ? (
             <form onSubmit={handleBooking} className="space-y-5">
               <h2 className="text-xl font-bold text-[#245C45]">
                 Book This Service
@@ -223,7 +261,7 @@ const ServiceDetailsPage = () => {
                   readOnly
                   required
                   value={eventLocation}
-                  className="w-full rounded-md border bg-gray-100 p-3 cursor-not-allowed"
+                  className="w-full cursor-not-allowed rounded-md border bg-gray-100 p-3"
                 />
               </div>
 
@@ -255,10 +293,12 @@ const ServiceDetailsPage = () => {
           ) : (
             <div className="flex h-full min-h-64 flex-col items-center justify-center text-center">
               <h2 className="text-xl font-bold text-[#245C45]">
-                Ready to Book?
+                {isCustomer ? "Ready to Book?" : "Service Details"}
               </h2>
               <p className="mt-3 text-gray-500">
-                Click Book Now to send a booking request for this service.
+                {isCustomer
+                  ? "Click Book Now to send a booking request for this service."
+                  : "You can view the service information and images here."}
               </p>
             </div>
           )}

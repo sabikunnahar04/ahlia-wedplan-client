@@ -27,7 +27,7 @@ export default function AddServicePage() {
   const [location, setLocation] = useState("");
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
-  const [image, setImage] = useState<File | null>(null);
+  const [images, setImages] = useState<File[]>([]);
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,34 +36,37 @@ export default function AddServicePage() {
     e.preventDefault();
     setError("");
 
-    if (!image) {
-      setError("Please select a service image.");
+    if (images.length < 2) {
+      setError("Please select at least 2 service images.");
       return;
     }
 
     setLoading(true);
 
     try {
-      // Upload image to ImgBB
-      const formData = new FormData();
-      formData.append("image", image);
+      // Upload all images to ImgBB
+      const imageUrls = await Promise.all(
+        images.map(async (image) => {
+          const formData = new FormData();
+          formData.append("image", image);
 
-      const uploadResult = await fetch(
-        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
-        {
-          method: "POST",
-          body: formData,
-        }
+          const response = await fetch(
+            `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+            {
+              method: "POST",
+              body: formData,
+            }
+          );
+
+          const uploadData = await response.json();
+
+          if (!response.ok || !uploadData.success) {
+            throw new Error("Image upload failed");
+          }
+
+          return uploadData.data.url as string;
+        })
       );
-
-      const uploadData = await uploadResult.json();
-
-      if (!uploadData.success) {
-        throw new Error("Image upload failed");
-      }
-
-      // Get image URL
-      const imageUrl = uploadData.data.url;
 
       // Save service information
       await action.post("/api/services", {
@@ -72,7 +75,8 @@ export default function AddServicePage() {
         location,
         price,
         description,
-        image: imageUrl,
+        images: imageUrls,
+        image: imageUrls[0],
       });
 
       router.push("/dashboard/vendor/services");
@@ -110,7 +114,6 @@ export default function AddServicePage() {
 
         <div className="space-y-2">
           <Label htmlFor="category">Service Category</Label>
-
           <select
             id="category"
             value={category}
@@ -119,7 +122,6 @@ export default function AddServicePage() {
             required
           >
             <option value="">Select a category</option>
-
             {categories.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -161,16 +163,21 @@ export default function AddServicePage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="image">Service Image</Label>
+          <Label htmlFor="images">Service Images</Label>
           <Input
-            id="image"
+            id="images"
             type="file"
             accept="image/*"
+            multiple
             onChange={(e) =>
-              setImage(e.target.files?.[0] || null)
+              setImages(Array.from(e.target.files || []))
             }
             required
           />
+          <p className="text-sm text-gray-500">
+            Select at least 2 images.
+            {images.length > 0 && ` ${images.length} selected.`}
+          </p>
         </div>
 
         {error && (

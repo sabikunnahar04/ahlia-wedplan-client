@@ -1,7 +1,16 @@
 
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/dashboard")) {
+    return null;
+  }
+
   return (
     <footer className="bg-[#173F31] text-white px-6 py-10 mt-auto">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -29,10 +38,18 @@ export default function Footer() {
             sabikunnahar0506@gmail.com
           </p>
           <div className="flex gap-4 text-sm text-gray-300">
-            <a href="https://www.facebook.com/tajkiatabassum.suoyaiba/" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.facebook.com/tajkiatabassum.suoyaiba/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Facebook
             </a>
-            <a href="https://www.linkedin.com/in/sabikun-noor/" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.linkedin.com/in/sabikun-noor/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               LinkedIn
             </a>
           </div>
