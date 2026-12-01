@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import DashboardSidebar from "@/components/dashboard/shared/DashboardSidebar";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import {
+  SidebarProvider,
+  SidebarInset,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 
 export const instant = false;
 
@@ -28,7 +32,14 @@ const DashboardLayout = async ({
     <SidebarProvider>
       <DashboardSidebar role={role} />
 
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset>
+        <header className="flex h-12 items-center gap-3 border-b px-4 md:hidden">
+          <SidebarTrigger />
+          <span className="font-medium">Dashboard Menu</span>
+        </header>
+
+        {children}
+      </SidebarInset>
     </SidebarProvider>
   );
 };
