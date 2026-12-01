@@ -1,7 +1,6 @@
-
 # WedPlan — Wedding Planning Platform
 
-## Project Overview
+## Project Description
 
 WedPlan is a wedding planning platform where customers can discover wedding-related services and request bookings from vendors. Vendors can manage their services and booking requests, while admins manage users, services, and transactions.
 
@@ -11,10 +10,10 @@ https://ahlia-wedplan-client.vercel.app
 
 ## GitHub Repositories
 
-- Client: https://github.com/sabikunnahar04/ahlia-wedplan-client
-- Server: https://github.com/sabikunnahar04/ahlia-wedplan-server
+- **Client:** https://github.com/sabikunnahar04/ahlia-wedplan-client
+- **Server:** https://github.com/sabikunnahar04/ahlia-wedplan-server
 
-## Features
+## Important Features
 
 ### Customer
 - Browse wedding services.
@@ -24,7 +23,7 @@ https://ahlia-wedplan-client.vercel.app
 - Request service bookings.
 - Track booking status.
 - Cancel pending bookings.
-- Update profile information.
+- Manage profile information.
 
 ### Vendor
 - Create and manage wedding services.
@@ -44,7 +43,7 @@ https://ahlia-wedplan-client.vercel.app
 - View platform transactions.
 - Monitor dashboard statistics.
 
-## Technologies Used
+## Technology Stack
 
 ### Frontend
 - Next.js
@@ -68,43 +67,83 @@ https://ahlia-wedplan-client.vercel.app
 - Stripe Checkout
 - ImgBB
 
-## Installation and Setup
+## Installation Instructions
 
-### 1. Clone the Repository
+### 1. Clone the Client Repository
 
 ```bash
 git clone https://github.com/sabikunnahar04/ahlia-wedplan-client.git
 ```
 
-### 2. Go to the Project Folder
+### 2. Install Client Dependencies
 
 ```bash
 cd ahlia-wedplan-client
+npm install
 ```
 
-### 3. Install Dependencies
+### 3. Configure Client Environment Variables
+
+Create a `.env.local` file in the client project root.
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=your_better_auth_secret
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+NEXT_PUBLIC_IMGBB_API_KEY=your_imgbb_api_key
+```
+
+### 4. Clone the Server Repository
+
+Open another terminal and run:
 
 ```bash
+git clone https://github.com/sabikunnahar04/ahlia-wedplan-server.git
+```
+
+### 5. Install Server Dependencies
+
+```bash
+cd ahlia-wedplan-server
 npm install
 ```
 
 
-### 4. Run the Development Server
+## How to Run the Project Locally
+
+### Run the Server
+
+Inside the server project folder:
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000 in your browser.
+The backend server will run on:
+
+http://localhost:5000
+
+### Run the Client
+
+Open another terminal inside the client project folder:
+
+```bash
+npm run dev
+```
+
+Open the website in your browser:
+
+http://localhost:3000
 
 ## Deployment
 
 - Frontend is deployed on Vercel.
 - Backend is deployed on Vercel.
 - MongoDB is used for database storage.
-- Configure the required environment variables in Vercel.
-- Configure authentication and Google OAuth URLs for production.
-- Configure the Stripe webhook endpoint for payment verification.
+- Stripe Checkout handles payments.
+- Stripe webhook verifies payment events before Premium activation.
 
 ## Project Goal
 
