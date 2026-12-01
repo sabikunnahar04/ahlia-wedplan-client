@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { api } from "@/lib/api";
 
 type Service = {
@@ -14,6 +15,7 @@ type Service = {
     price: string;
     description: string;
     status: string;
+    image?: string;
     isActive?: boolean;
 };
 
@@ -153,6 +155,17 @@ export default function BrowseServicesPage() {
                             key={service._id}
                             className="border rounded-lg p-5 shadow-sm"
                         >
+                            {service.image && (
+                                <div className="relative w-full h-48 mb-4">
+                                    <Image
+                                        src={service.image}
+                                        alt={service.name}
+                                        fill
+                                        className="object-cover rounded-md"
+                                    />
+                                </div>
+                            )}
+
                             <h2 className="text-xl font-semibold text-[#245C45]">
                                 {service.name}
                             </h2>

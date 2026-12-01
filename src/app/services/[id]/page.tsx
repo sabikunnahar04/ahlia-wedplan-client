@@ -182,6 +182,10 @@ const ServiceDetailsPage = () => {
               onClick={() => {
                 setShowForm(!showForm);
                 setError("");
+
+                if (!showForm) {
+                  setEventLocation(service.location);
+                }
               }}
               className="mt-8 rounded-md bg-[#245C45] px-6 py-3 font-medium text-white hover:bg-[#173f31]"
             >
@@ -216,11 +220,10 @@ const ServiceDetailsPage = () => {
                 </label>
                 <input
                   type="text"
+                  readOnly
                   required
-                  placeholder="Enter event location"
                   value={eventLocation}
-                  onChange={(e) => setEventLocation(e.target.value)}
-                  className="w-full rounded-md border p-3"
+                  className="w-full rounded-md border bg-gray-100 p-3 cursor-not-allowed"
                 />
               </div>
 

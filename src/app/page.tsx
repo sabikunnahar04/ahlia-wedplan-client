@@ -4,6 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 
 type Service = {
@@ -13,8 +14,58 @@ type Service = {
   location: string;
   price: string;
   description: string;
+  image?: string;
   status: string;
+  isActive?: boolean;
 };
+
+const categories = [
+  "Photography & Videography",
+  "Wedding Venues",
+  "Decoration & Florist",
+  "Catering Services",
+  "Makeup & Styling",
+  "Wedding Fashion",
+];
+
+const benefits = [
+  {
+    title: "Trusted Vendors",
+    description:
+      "Discover wedding service providers and choose the right vendors for your special day.",
+  },
+  {
+    title: "Easy Booking",
+    description:
+      "Find services and send booking requests easily from one platform.",
+  },
+  {
+    title: "Everything in One Place",
+    description:
+      "Explore venues, photography, decoration, catering and more in one place.",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Explore Services",
+    description:
+      "Browse wedding services and find the options that match your needs.",
+  },
+  {
+    number: "02",
+    title: "Choose a Vendor",
+    description:
+      "View service details and select the vendor you prefer.",
+  },
+  {
+    number: "03",
+    title: "Request Booking",
+    description:
+      "Submit your booking request and track its status from your dashboard.",
+  },
+];
 
 export default function Home() {
   const [services, setServices] = useState<Service[]>([]);
@@ -26,7 +77,8 @@ export default function Home() {
         const result = await api.get<{ data: Service[] }>("/api/services");
 
         const approvedServices = (result.data || []).filter(
-          (service) => service.status === "approved"
+          (service) =>
+            service.status === "approved" && service.isActive !== false
         );
 
         setServices(approvedServices.slice(0, 6));
@@ -54,7 +106,12 @@ export default function Home() {
 
         <div className="absolute inset-0 bg-black/45"></div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 text-white">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="relative z-10 max-w-7xl mx-auto px-6 py-20 text-white"
+        >
           <p className="text-[#E8C58A] font-semibold uppercase tracking-widest">
             Welcome to WedPlan
           </p>
@@ -72,14 +129,19 @@ export default function Home() {
             href="/services"
             className="inline-block mt-8 bg-[#245C45] hover:bg-[#173F31] text-white px-7 py-3 rounded-md font-semibold transition"
           >
-            Explore Services
+            Explore Wedding Services
           </Link>
-        </div>
+        </motion.div>
       </section>
 
       {/* Featured Services */}
       <section className="max-w-7xl mx-auto px-4 py-16">
-        <div className="text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center"
+        >
           <h2 className="text-3xl font-bold text-[#245C45]">
             Featured Services
           </h2>
@@ -87,7 +149,7 @@ export default function Home() {
           <p className="mt-3 text-gray-600">
             Explore our popular wedding services.
           </p>
-        </div>
+        </motion.div>
 
         {loading ? (
           <p className="text-center mt-10">Loading services...</p>
@@ -97,11 +159,26 @@ export default function Home() {
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
-            {services.map((service) => (
-              <div
+            {services.map((service, index) => (
+              <motion.div
                 key={service._id}
+                initial={{ opacity: 0, y: 25 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
                 className="border rounded-lg p-6 shadow-sm hover:shadow-md transition"
               >
+                {service.image && (
+                  <div className="relative w-full h-48 mb-4">
+                    <Image
+                      src={service.image}
+                      alt={service.name}
+                      fill
+                      className="object-cover rounded-md"
+                    />
+                  </div>
+                )}
+
                 <h3 className="text-xl font-semibold text-[#245C45]">
                   {service.name}
                 </h3>
@@ -124,7 +201,7 @@ export default function Home() {
                 >
                   View Details
                 </Link>
-              </div>
+              </motion.div>
             ))}
           </div>
         )}
@@ -138,7 +215,8 @@ export default function Home() {
           </Link>
         </div>
       </section>
-          
+
+      {/* Wedding Service Categories */}
       <section className="max-w-7xl mx-auto px-4 py-16">
         <div className="text-center">
           <h2 className="text-3xl font-bold text-[#245C45]">
@@ -151,14 +229,7 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
-          {[
-            "Photography & Videography",
-            "Wedding Venues",
-            "Decoration & Florist",
-            "Catering Services",
-            "Makeup & Styling",
-            "Wedding Fashion",
-          ].map((category) => (
+          {categories.map((category) => (
             <Link
               key={category}
               href={`/services?category=${encodeURIComponent(category)}`}
@@ -172,6 +243,85 @@ export default function Home() {
                 Explore Services →
               </p>
             </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Why Choose WedPlan */}
+      <section className="bg-[#f4f3ed] py-16 px-4">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <h2 className="text-3xl font-bold text-[#245C45]">
+              Why Choose WedPlan?
+            </h2>
+
+            <p className="mt-3 text-gray-600">
+              We make your wedding planning easier and more convenient.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+            {benefits.map((benefit, index) => (
+              <motion.div
+                key={benefit.title}
+                initial={{ opacity: 0, y: 25 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+                className="bg-white rounded-lg p-8 text-center shadow-sm"
+              >
+                <h3 className="text-xl font-semibold text-[#245C45]">
+                  {benefit.title}
+                </h3>
+
+                <p className="mt-3 text-gray-600">
+                  {benefit.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section className="max-w-7xl mx-auto px-4 py-16">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold text-[#245C45]">
+            How It Works
+          </h2>
+
+          <p className="mt-3 text-gray-600">
+            Plan your wedding in three simple steps.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-10">
+          {steps.map((step, index) => (
+            <motion.div
+              key={step.number}
+              initial={{ opacity: 0, y: 25 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: index * 0.1 }}
+              className="border rounded-lg p-8 text-center shadow-sm"
+            >
+              <p className="text-3xl font-bold text-[#C49A5A]">
+                {step.number}
+              </p>
+
+              <h3 className="text-xl font-semibold text-[#245C45] mt-4">
+                {step.title}
+              </h3>
+
+              <p className="mt-3 text-gray-600">
+                {step.description}
+              </p>
+            </motion.div>
           ))}
         </div>
       </section>
