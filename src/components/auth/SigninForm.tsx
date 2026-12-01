@@ -18,21 +18,39 @@ export default function SigninForm() {
     e.preventDefault();
     setLoading(true);
 
-    const { data, error } = await authClient.signIn.email({
-  email,
-  password,
-});
-
-console.log({ data, error });
+    const { error } = await authClient.signIn.email({
+      email,
+      password,
+    });
 
     if (error) {
-     toast.error(error.message);
+      toast.error(error.message);
       setLoading(false);
       return;
     }
-toast.success("Login successful!");
+
+    toast.success("Login successful!");
     router.push("/");
     router.refresh();
+  };
+
+  const handleGoogleSignin = async () => {
+    setLoading(true);
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+
+      if (error) {
+        toast.error(error.message);
+        setLoading(false);
+      }
+    } catch {
+      toast.error("Google login failed. Please try again.");
+      setLoading(false);
+    }
   };
 
   return (
@@ -50,7 +68,6 @@ toast.success("Login successful!");
         </div>
 
         <form onSubmit={handleSignin} className="space-y-5">
-
           <div>
             <label className="block text-sm font-medium mb-2">
               Email Address
@@ -86,7 +103,6 @@ toast.success("Login successful!");
           >
             {loading ? "Signing In..." : "Sign In"}
           </button>
-
         </form>
 
         <div className="relative my-6">
@@ -98,7 +114,9 @@ toast.success("Login successful!");
 
         <button
           type="button"
-          className="w-full border py-3 rounded-lg flex items-center justify-center gap-3 hover:bg-gray-50 transition"
+          onClick={handleGoogleSignin}
+          disabled={loading}
+          className="w-full border py-3 rounded-lg flex items-center justify-center gap-3 hover:bg-gray-50 transition disabled:opacity-60"
         >
           <span className="font-bold text-lg">G</span>
           Continue with Google
