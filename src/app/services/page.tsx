@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { api } from "@/lib/api";
@@ -21,14 +21,14 @@ type Service = {
 
 export default function BrowseServicesPage() {
     const searchParams = useSearchParams();
+    const router = useRouter();
+
+    const category = searchParams.get("category") || "all";
 
     const [services, setServices] = useState<Service[]>([]);
     const [loading, setLoading] = useState(true);
 
     const [search, setSearch] = useState("");
-    const [category, setCategory] = useState(
-        searchParams.get("category") || "all"
-    );
     const [location, setLocation] = useState("all");
     const [sort, setSort] = useState("default");
 
@@ -63,15 +63,24 @@ export default function BrowseServicesPage() {
     ];
 
     const filteredServices = services
-        .filter(
-            (service) =>
-                service.name.toLowerCase().includes(search.toLowerCase()) &&
-                (category === "all" || service.category === category) &&
-                (location === "all" || service.location === location)
-        )
+        .filter((service) => {
+            const matchesSearch = service.name
+                .toLowerCase()
+                .includes(search.toLowerCase());
+
+            const matchesCategory =
+                category === "all" ||
+                service.category.trim().toLowerCase() ===
+                category.trim().toLowerCase();
+
+            const matchesLocation =
+                location === "all" || service.location === location;
+
+            return matchesSearch && matchesCategory && matchesLocation;
+        })
         .sort((a, b) => {
-            const priceA = Number(a.price.replace(/[^0-9.]/g, ""));
-            const priceB = Number(b.price.replace(/[^0-9.]/g, ""));
+            const priceA = Number(String(a.price).replace(/[^0-9.]/g, ""));
+            const priceB = Number(String(b.price).replace(/[^0-9.]/g, ""));
 
             if (sort === "low") {
                 return priceA - priceB;
@@ -105,7 +114,17 @@ export default function BrowseServicesPage() {
 
                 <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value)}
+                    onChange={(e) => {
+                        const value = e.target.value;
+
+                        if (value === "all") {
+                            router.push("/services");
+                        } else {
+                            router.push(
+                                `/services?category=${encodeURIComponent(value)}`
+                            );
+                        }
+                    }}
                     className="border rounded-md p-3"
                 >
                     <option value="all">All Categories</option>

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/ui/shared/Navbar";
 import { Toaster } from "sonner";
+import Footer from "@/components/Footer";
 export const instant = false;
 
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <Navbar/>
         {children}
+        <Footer/>
         <Toaster />
         </body>
     </html>
