@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +28,6 @@ type Booking = {
 const BookingRequestsPage = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -38,7 +38,7 @@ const BookingRequestsPage = () => {
 
         setBookings(result.data ?? []);
       } catch (err) {
-        setError(
+        toast.error(
           err instanceof Error ? err.message : "Failed to load bookings"
         );
       } finally {
@@ -58,8 +58,18 @@ const BookingRequestsPage = () => {
           booking._id === id ? { ...booking, status } : booking
         )
       );
-    } catch {
-      setError("Failed to update booking status");
+
+      if (status === "accepted") {
+        toast.success("Booking accepted successfully!");
+      } else {
+        toast.success("Booking rejected successfully!");
+      }
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Failed to update booking status"
+      );
     }
   };
 
@@ -76,8 +86,6 @@ const BookingRequestsPage = () => {
       <div className="mt-6">
         {loading ? (
           <p>Loading bookings...</p>
-        ) : error ? (
-          <p className="text-red-600">{error}</p>
         ) : bookings.length === 0 ? (
           <p className="text-gray-500">No booking requests found.</p>
         ) : (

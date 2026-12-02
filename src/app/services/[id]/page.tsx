@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useSession } from "@/lib/auth-client";
 import { api } from "@/lib/api";
 
@@ -43,8 +44,6 @@ const ServiceDetailsPage = () => {
   const [eventLocation, setEventLocation] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   useEffect(() => {
     if (isPending) return;
@@ -73,8 +72,9 @@ const ServiceDetailsPage = () => {
         }
       } catch (err) {
         console.error("Data fetch failed:", err);
-        setError(
-          err instanceof Error ? err.message : "Could not load data"
+
+        toast.error(
+          err instanceof Error ? err.message : "Could not load service"
         );
       } finally {
         setLoading(false);
@@ -98,8 +98,6 @@ const ServiceDetailsPage = () => {
   ) => {
     e.preventDefault();
 
-    setError("");
-    setSuccess("");
     setSubmitting(true);
 
     try {
@@ -112,7 +110,7 @@ const ServiceDetailsPage = () => {
 
       console.log("Booking submitted:", result);
 
-      setSuccess("Booking request submitted successfully!");
+      toast.success("Booking request submitted successfully!");
 
       setBookings((previous) => [
         ...previous,
@@ -130,7 +128,7 @@ const ServiceDetailsPage = () => {
     } catch (err) {
       console.error("Booking submission failed:", err);
 
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Booking failed. Please try again."
@@ -218,7 +216,6 @@ const ServiceDetailsPage = () => {
               <button
                 onClick={() => {
                   setShowForm(!showForm);
-                  setError("");
 
                   if (!showForm) {
                     setEventLocation(service.location);
@@ -278,10 +275,6 @@ const ServiceDetailsPage = () => {
                 />
               </div>
 
-              {error && (
-                <p className="text-sm text-red-500">{error}</p>
-              )}
-
               <button
                 type="submit"
                 disabled={submitting}
@@ -304,12 +297,6 @@ const ServiceDetailsPage = () => {
           )}
         </div>
       </div>
-
-      {success && (
-        <p className="mt-5 text-center text-green-600">
-          {success}
-        </p>
-      )}
     </div>
   );
 };
